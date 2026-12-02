@@ -14,6 +14,8 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 DYNAMOTABLE= os.getenv('DYNAMO_TABLE_NAME')
+# 500 DPI rendering exhausted Lambda memory; 200 DPI is sufficient for Textract table detection.
+DPI = int(os.getenv("PDF_RENDER_DPI", "200"))
 
 def get_pages(pdf_path, pages, output_path):
     logger.info(f'Getting Pages {pages}')
@@ -49,7 +51,7 @@ def convert_to_imgs(pdf_path):
         content = f.read()
     logger.info(content[:1500])
     folder_path = '/tmp/'
-    file_names = pdf2image.convert_from_bytes(content, dpi=500, output_folder=folder_path, fmt='JPEG', paths_only=True)
+    file_names = pdf2image.convert_from_bytes(content, dpi=DPI, output_folder=folder_path, fmt='JPEG', paths_only=True)
     logger.info(f'PDFs are {glob.glob(folder_path+"*.pdf")}')
     logger.info(f'Images are {file_names}')
     return file_names 
